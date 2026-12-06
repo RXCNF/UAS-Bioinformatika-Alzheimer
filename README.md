@@ -5,7 +5,8 @@ jaringan fusiform gyrus donor Alzheimer vs kontrol (GSE125583), visualisasi PCA 
 Clustered Heatmap, jaringan PPI dengan eigenvector centrality, Random Forest, dan integrasi
 keduanya untuk memprioritaskan kandidat gen.
 
-**Aplikasi daring:** https://raihanfasya.shinyapps.io/neurotranscript-explorer/
+**Aplikasi daring:** https://raihanfasya.shinyapps.io/neurotranscript-explorer/  
+**Repositori:** https://github.com/RXCNF/UAS-Bioinformatika-Alzheimer
 **Tim:** Muhammad Rif'at Syarief (ketua, bioinformatika), Muhammad Raihan Fasya (ML/graf),
 Nuhaa Salsabila Shidqiyyah (Shiny/dokumentasi) — kelas 2023F.
 
