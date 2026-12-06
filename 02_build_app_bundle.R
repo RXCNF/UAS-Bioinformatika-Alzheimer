@@ -69,6 +69,38 @@ pca <- merge(qc[, c("sample_id", "PC1", "PC2", "median_VST_Pearson")],
              coldata, by.x = "sample_id", by.y = "sample")
 pca_var <- round(100 * baca(f_var)$explained_fraction[1:2], 1)
 
+# ---- Mode agregat (AGREGAT=TRUE): tanpa data per donor di bundle ----------
+# Heatmap: rerata VST per kelompok diagnosis x jenis kelamin; PCA: centroid + elips 95%.
+# Donor tanpa jenis kelamin (n = 1) tidak dimasukkan agar tidak ada kelompok berisi satu orang.
+AGREGAT <- toupper(Sys.getenv("AGREGAT", unset = "FALSE")) %in% c("TRUE", "1", "YA")
+vst_groups <- pca_agregat <- NULL
+if (AGREGAT) {
+  ok <- !is.na(coldata$sex)
+  kel <- interaction(coldata$group[ok], coldata$sex[ok], sep = " · ", drop = TRUE)
+  stopifnot(all(table(kel) >= 10))
+  vst <- sapply(split(coldata$sample[ok], kel), function(s) rowMeans(vst[, s, drop = FALSE]))
+  vst_groups <- data.frame(kolom = colnames(vst),
+                           group = sub(" · .*", "", colnames(vst)), sex = sub(".* · ", "", colnames(vst)),
+                           n = as.integer(table(kel)[colnames(vst)]), stringsAsFactors = FALSE)
+  elips <- function(x, y, lv = 0.95, k = 100) {
+    S <- cov(cbind(x, y)); m <- c(mean(x), mean(y)); r <- sqrt(qchisq(lv, 2))
+    t <- seq(0, 2 * pi, length.out = k); e <- eigen(S)
+    p <- t(m + e$vectors %*% diag(sqrt(pmax(e$values, 0))) %*% rbind(cos(t), sin(t)) * r)
+    data.frame(PC1 = p[, 1], PC2 = p[, 2])
+  }
+  pca_agregat <- lapply(c(group = "group", sex = "sex"), function(v) {
+    dd <- pca[!is.na(pca[[v]]), ]
+    g <- split(dd, droplevels(factor(dd[[v]])))
+    list(centroid = do.call(rbind, lapply(names(g), function(k)
+           data.frame(level = k, PC1 = mean(g[[k]]$PC1), PC2 = mean(g[[k]]$PC2), n = nrow(g[[k]])))),
+         ellipse = do.call(rbind, lapply(names(g), function(k) cbind(level = k, elips(g[[k]]$PC1, g[[k]]$PC2)))))
+  })
+  pca <- NULL
+  n_kelompok <- table(coldata$group)
+  coldata <- NULL
+  message("Mode AGREGAT: ", ncol(vst), " kolom kelompok, tanpa data per donor")
+}
+
 # ---- Input opsional: M06 PPI, M07 RF, M08 prioritas ------------------------
 # Kontrak nama berkas (minta tim mengekspor dengan nama ini di folder revisinya):
 #   M06: PPI_EDGES.csv  (kolom from, to; simbol gen atau Entrez)
@@ -109,9 +141,10 @@ saveRDS(list(
                     "https://www.ncbi.nlm.nih.gov/geo/info/disclaimer.html).",
                     "Aplikasi hanya menampilkan hasil agregat, bukan data mentah per donor."),
     model = "DESeq2 D1: ~ age + sex + diagnosis, Wald, BH-FDR 0,05 (n = 288)",
-    n = table(coldata$group),
+    n = if (AGREGAT) n_kelompok else table(coldata$group),
     dibuat = format(Sys.time(), "%Y-%m-%d %H:%M")),
   model_summary = baca(f_sum),
+  agregat = AGREGAT, vst_groups = vst_groups, pca_agregat = pca_agregat,
   coldata = coldata, res = res, vst = vst, pca = pca, pca_var = pca_var,
   ppi_edges = ppi_edges, centrality = centrality,
   rf = if (!is.null(rf_metrics) || !is.null(rf_roc) || !is.null(rf_imp))

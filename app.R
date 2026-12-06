@@ -93,6 +93,15 @@ server <- function(input, output, session) {
   # ---------- QC & PCA ----------
   output$pca <- renderPlot({
     lab <- c(group = "Diagnosis", sex = "Jenis kelamin")[input$warna_pca]
+    if (isTRUE(d$agregat)) {
+      a <- d$pca_agregat[[input$warna_pca]]
+      return(ggplot(a$ellipse, aes(PC1, PC2, colour = level)) + geom_path(linewidth = 1) +
+        geom_point(data = a$centroid, size = 5, shape = 18) +
+        geom_text(data = a$centroid, aes(label = paste0("n = ", n)), vjust = -1.2, show.legend = FALSE) +
+        labs(x = paste0("PC1 (", d$pca_var[1], "%)"), y = paste0("PC2 (", d$pca_var[2], "%)"), colour = lab,
+             caption = "Mode agregat: centroid kelompok dan elips 95%; titik per donor tidak ditampilkan.") +
+        theme_bw(base_size = 14))
+    }
     ggplot(d$pca, aes(PC1, PC2, colour = .data[[input$warna_pca]])) +
       geom_point(size = 2.3, alpha = 0.8) +
       labs(x = paste0("PC1 (", d$pca_var[1], "%)"), y = paste0("PC2 (", d$pca_var[2], "%)"),
@@ -135,6 +144,17 @@ server <- function(input, output, session) {
     validate(need(nrow(s) >= 2, "Terlalu sedikit gen lolos ambang. Longgarkan ambang."))
     top <- intersect(head(s$gene, input$topn), rownames(d$vst))
     validate(need(length(top) >= 2, "Gen yang lolos tidak ada di matriks heatmap."))
+    if (isTRUE(d$agregat)) {
+      ann <- data.frame(Diagnosis = d$vst_groups$group, "Jenis kelamin" = d$vst_groups$sex,
+                        row.names = d$vst_groups$kolom, check.names = FALSE)
+      m <- d$vst[top, , drop = FALSE]
+      colnames(m) <- d$vst_groups$kolom
+      return(pheatmap(m, scale = "row", annotation_col = ann, cluster_cols = FALSE,
+                      labels_col = paste0(d$vst_groups$group, " ", ifelse(d$vst_groups$sex == "Perempuan", "P", "L"),
+                                         " (n=", d$vst_groups$n, ")"), angle_col = 45,
+                      clustering_method = "ward.D2", fontsize_row = ifelse(length(top) > 60, 5, 8),
+                      main = "Rerata VST per kelompok (mode agregat)"))
+    }
     ann <- data.frame(Diagnosis = d$coldata$group, row.names = d$coldata$sample)
     pheatmap(d$vst[top, , drop = FALSE], scale = "row", annotation_col = ann,
              show_colnames = FALSE, clustering_method = "ward.D2",

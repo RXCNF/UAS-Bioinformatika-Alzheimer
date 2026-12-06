@@ -51,3 +51,10 @@ rsconnect::deployApp(appFiles = c("app.R", "data/app_bundle.rds"), appName = "ne
 ## Catatan data
 `app_bundle.rds` berisi hasil agregat DESeq2 dan matriks VST 2000 gen x 289 donor untuk heatmap.
 Tim menyetujui matriks ini dipublikasikan (data publik NCBI GEO, dengan sitasi dan tautan sumber).
+
+## Cabang `agregat` (opsi tanpa data per donor)
+Bundle dibuat dengan `Sys.setenv(AGREGAT = "TRUE"); source("02_build_app_bundle.R")`.
+Heatmap menampilkan rerata VST per kelompok diagnosis x jenis kelamin (n >= 33 per kelompok) dan PCA hanya
+menampilkan centroid serta elips 95%; tidak ada kolom/titik per donor di `app_bundle.rds`.
+Donor tanpa data jenis kelamin (n = 1) tidak dimasukkan ke agregat. Cabang ini belum di-deploy;
+menunggu keputusan tim soal publikasi data per donor.
