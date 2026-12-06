@@ -17,8 +17,9 @@ Nuhaa Salsabila Shidqiyyah (Shiny/dokumentasi) — kelas 2023F.
 ## Alur
 | Langkah | Berkas | Keluaran |
 |---|---|---|
-| Akuisisi & QC (M01–M02) | `analysis/01_Preprocessing_QC.ipynb` → ekspor `01_preprocessing.R` | `08_RESULTS/M02/...` |
-| DESeq2 (M03) | `analysis/02_DESeq2.ipynb` → ekspor `01_analysis_pipeline.R` | `08_RESULTS/M03/rNN/` |
+| Akuisisi & QC (M01–M02) | `analysis/01_preprocessing.R` (ekspor dari `analysis/01_Preprocessing_QC.ipynb`) | `08_RESULTS/M02/...` |
+| DESeq2 (M03) | `analysis/01_analysis_pipeline.R` (ekspor dari `analysis/02_DESeq2.ipynb`) | `08_RESULTS/M03/rNN/` |
+| Gambar laporan (M04) | `analysis/02b_M04_figures.R` (dijalankan dari folder proyek) | `08_RESULTS/M04/r01/` |
 | PPI, RF, prioritas (M06–M08) | `analysis/03_M06_PPI.R`, `04_M07_RF.R`, `05_M08_integration.R` (dijalankan dari folder proyek) | `08_RESULTS/M06..M08/rNN/` |
 | Bundle app | `02_build_app_bundle.R` | `data/app_bundle.rds` |
 | Aplikasi | `app.R` | shinyapps.io |
