@@ -1,0 +1,9 @@
+dataset/
+*.tar
+rsconnect/
+.Rhistory
+.RData
+_arsip/
+*.rds
+!data/app_bundle.rds
+.Rproj.user/
