@@ -235,8 +235,9 @@ server <- function(input, output, session) {
     ggplot(mapping = aes(log2FoldChange, neglogp, colour = status)) +
       geom_point(data = bg, alpha = 0.5, size = 0.9, shape = 16) +
       geom_point(data = fg, alpha = 0.8, size = 1.4, shape = 16) +
-      scale_colour_manual(values = warna_status, drop = FALSE,
-                          labels = c("Naik pada AD", "Turun pada AD", "Tidak lolos saringan")) +
+      scale_colour_manual(values = warna_status, drop = FALSE, breaks = names(warna_status),
+                          labels = c("Naik pada Alzheimer" = "Naik pada AD", "Turun pada Alzheimer" = "Turun pada AD",
+                                     "Tidak lolos saringan" = "Tidak lolos saringan")) +
       geom_vline(xintercept = c(-lfc_d(), lfc_d()), linetype = 2) +
       geom_hline(yintercept = -log10(as.numeric(input$padj)), linetype = 2) +
       geom_point(data = lab, colour = "black", shape = 21, size = 3) +
